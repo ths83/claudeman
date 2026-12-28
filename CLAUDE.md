@@ -10,6 +10,7 @@ fs.watch → src/watch.ts → src/scan.ts → src/redact.ts → src/server.ts (1
 
 ```bash
 npm run dev               # port 4501, beside the service
+npm run demo              # port 4502, a false setup from scripts/demo.ts
 npm test
 npm run typecheck
 npm run notes:stamp       # after you compare the notes with the skill files
@@ -24,6 +25,7 @@ another file. `README.md` describes the file `~/.config/claudeman/config.json` a
 ## Rules
 
 - **No private names in the repository.** Notes for private skills go in `~/.config/claudeman/notes.json`. Tests use false names.
+  The images in `docs/images/` come only from `npm run demo`, never from a real setup.
 - **Private data.** Item data goes to the browser only through `publicItem` in `src/redact.ts`. Add a new field there, and add a
   false secret for it in `test/fixture.ts`. The page never shows `env`, MCP addresses, permissions or `CLAUDE.md` files.
 - **Read-only.** The app never changes a Claude file and never runs a hook.

@@ -9,6 +9,7 @@
   "scripts": {
     "start": "node src/main.ts",
     "dev": "PORT=4501 node --watch src/main.ts",
+    "demo": "node scripts/demo.ts",
     "test": "node --test 'test/*.test.ts'",
     "typecheck": "tsc --noEmit",
     "service:install": "node scripts/service.ts install",
