@@ -23,7 +23,7 @@ You must have [Node](https://nodejs.org) 24 or later, on macOS or Linux.
 1. Get the code and install the packages:
 
    ```bash
-   git clone <repository address> claudeman
+   git clone https://github.com/ths83/claudeman.git
    cd claudeman
    npm install
    ```
@@ -189,3 +189,7 @@ npm run demo        # port 4502, with a false setup
 npm test
 npm run typecheck
 ```
+
+## License
+
+[MIT](LICENSE). The font is [Recursive](https://github.com/arrowtype/recursive), with the SIL Open Font License 1.1.

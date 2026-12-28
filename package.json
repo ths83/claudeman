@@ -2,6 +2,11 @@
   "name": "claudeman",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ths83/claudeman.git"
+  },
   "type": "module",
   "engines": {
     "node": ">=24"
