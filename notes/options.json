@@ -1,0 +1,181 @@
+{
+  "understand-anything/understand": {
+    "hashes": [
+      "f7c15cf4e5e551c4"
+    ],
+    "options": [
+      {
+        "syntax": "<path>",
+        "description": "Analyze this folder and not the current folder."
+      },
+      {
+        "syntax": "--full",
+        "description": "Build the full graph again."
+      },
+      {
+        "syntax": "--auto-update",
+        "description": "Update the graph automatically after each commit."
+      },
+      {
+        "syntax": "--no-auto-update",
+        "description": "Stop the automatic updates."
+      },
+      {
+        "syntax": "--review",
+        "description": "Use a full model review of the graph."
+      },
+      {
+        "syntax": "--language <lang>",
+        "description": "Write the text in this language, for example fr."
+      },
+      {
+        "syntax": "--exclude <patterns>",
+        "description": "Ignore the files that match these patterns."
+      }
+    ]
+  },
+  "understand-anything/understand-chat": {
+    "hashes": [
+      "b79b5f73a63bb045"
+    ],
+    "options": [
+      {
+        "syntax": "<question>",
+        "description": "A question about the code."
+      }
+    ]
+  },
+  "understand-anything/understand-dashboard": {
+    "hashes": [
+      "761893dd6077755d"
+    ],
+    "options": [
+      {
+        "syntax": "<project-path>",
+        "description": "Open the dashboard of this project."
+      }
+    ]
+  },
+  "understand-anything/understand-diff": {
+    "hashes": [
+      "310dd0b17bf393cb"
+    ],
+    "options": []
+  },
+  "understand-anything/understand-domain": {
+    "hashes": [
+      "19cbb84366891c3d"
+    ],
+    "options": [
+      {
+        "syntax": "--full",
+        "description": "Scan the project again and ignore the saved graph."
+      }
+    ]
+  },
+  "understand-anything/understand-explain": {
+    "hashes": [
+      "7244975b66b2766c"
+    ],
+    "options": [
+      {
+        "syntax": "<node-id>",
+        "description": "Explain this item of the graph."
+      },
+      {
+        "syntax": "<file:function>",
+        "description": "Explain this function."
+      },
+      {
+        "syntax": "<search terms>",
+        "description": "Find the best match, then explain it."
+      }
+    ]
+  },
+  "understand-anything/understand-figma": {
+    "hashes": [
+      "2f9be9760340cc85"
+    ],
+    "options": [
+      {
+        "syntax": "<figma-file-url-or-key>",
+        "description": "The Figma file to analyze. This option is necessary."
+      },
+      {
+        "syntax": "--language <lang>",
+        "description": "Write the text in this language."
+      }
+    ]
+  },
+  "understand-anything/understand-knowledge": {
+    "hashes": [
+      "c5b608c09e5cf5c3"
+    ],
+    "options": [
+      {
+        "syntax": "<wiki-directory>",
+        "description": "The folder of the wiki to analyze."
+      }
+    ]
+  },
+  "understand-anything/understand-onboard": {
+    "hashes": [
+      "26e371b1fdf0378b"
+    ],
+    "options": [
+      {
+        "syntax": "<focus or role>",
+        "description": "Write the guide for this subject or this role."
+      }
+    ]
+  },
+  "understand-anything/understand-publish": {
+    "hashes": [
+      "5ae89ba9a23e0328"
+    ],
+    "options": [
+      {
+        "syntax": "--public",
+        "description": "Publish the graph. All persons with the link can see it."
+      },
+      {
+        "syntax": "--private",
+        "description": "Publish a private graph. This needs a paid plan."
+      },
+      {
+        "syntax": "--workspace <id>",
+        "description": "Send the graph to this team workspace."
+      },
+      {
+        "syntax": "--project <id>",
+        "description": "Set the project id. The default is the folder name."
+      },
+      {
+        "syntax": "--whoami",
+        "description": "Show the account and its workspaces."
+      },
+      {
+        "syntax": "--logout",
+        "description": "Remove the saved login from this Mac."
+      }
+    ]
+  },
+  "synced/morning": {
+    "hashes": [
+      "a7c4dbcb74579973"
+    ],
+    "options": []
+  },
+  "superpowers/diagnosing-superpowers": {
+    "hashes": [
+      "3143de8695c5a2d6",
+      "5a652f8132cc901e"
+    ],
+    "options": [
+      {
+        "syntax": "<session id or path>",
+        "description": "Examine this earlier session. Without this option, Claude examines the current session."
+      }
+    ]
+  }
+}
