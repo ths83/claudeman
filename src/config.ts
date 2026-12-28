@@ -57,6 +57,7 @@ export function loadConfig(env: NodeJS.ProcessEnv, home: string, platform = proc
     stateFile: path.join(env.CLAUDE_CONFIG_DIR ? claudeDir : home, '.claude.json'),
     projectFolders: existingFolders((goodFolders ?? USUAL_FOLDERS).map(absolute)),
     managedSettings: MANAGED[platform] ?? '',
+    appSettings: [{ name: 'cmux', dir: path.join(home, '.cmuxterm', 'claude-settings') }],
     notesPaths: [path.resolve(import.meta.dirname, '../notes/options.json'), path.join(own, 'notes.json')],
     port: env.PORT ? Number(env.PORT) : goodPort ?? DEFAULT_PORT,
     problems,

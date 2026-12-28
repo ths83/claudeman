@@ -1,6 +1,6 @@
 export type Kind =
   | 'skill' | 'command' | 'agent' | 'hook' | 'plugin' | 'mcp';
-export type Scope = 'user' | 'plugin' | 'synced' | 'project' | 'managed';
+export type Scope = 'user' | 'plugin' | 'synced' | 'project' | 'managed' | 'app';
 export type Origin = 'notes' | 'declared' | 'text';
 /** The page changes a code to a sentence. The server never sends file text in a warning. */
 export type Warning = 'frontmatter-start' | 'secret-hidden' | 'json-invalid' | 'read-failed' | 'config-invalid';
@@ -13,7 +13,7 @@ export type Item = {
   name: string;
   description: string;
   scope: Scope;
-  /** The plugin name, the project name, or an empty string. */
+  /** The plugin name, the project name, the app name, or an empty string. */
   source: string;
   /** The folder that the item comes from: `~/.claude`, the project folder or the plugin folder. */
   root: string;
@@ -41,6 +41,8 @@ export type Config = {
   stateFile: string;
   projectFolders: string[];
   managedSettings: string;
+  /** Folders with the settings files that an app gives to Claude Code with `--settings`. */
+  appSettings: { name: string; dir: string }[];
   /** A note in a later file has priority. */
   notesPaths: string[];
   port: number;

@@ -77,3 +77,14 @@ test('the detector finds webhook addresses and logins in text', () => {
   assert.equal(hasSecret('curl -u user:password https://h.test'), false);
   assert.equal(hasSecret('Read https://api.slack.com/messaging/webhooks first'), false);
 });
+
+test('a long command is cut after the masks, so no part of a secret stays', () => {
+  const r = createRedactor('/Users/samplename');
+  const token = ['ghp', 'CutToken1234567890abcdefABCD12'].join('_');
+  for (let before = 370; before <= 402; before++) {
+    const out = r.command(`${'a '.repeat(before / 2)}${token} ${'b '.repeat(900)}`);
+    assert.ok(out.length <= 401 && out.endsWith('…'), String(out.length));
+    assert.equal(/ghp|CutTo/.test(out), false, out.slice(-40));
+  }
+  assert.equal(r.command('short'), 'short');
+});

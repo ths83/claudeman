@@ -37,6 +37,7 @@ export function makeFixture(): Fixture {
     stateFile: path.join(home, '.claude.json'),
     projectFolders: [path.join(home, 'Projects')],
     managedSettings: path.join(root, 'managed.json'),
+    appSettings: [{ name: 'cmux', dir: path.join(home, '.cmuxterm/claude-settings') }],
     notesPaths: [write('notes.json', {}), path.join(home, '.config/claudeman/notes.json')],
     port: 0,
     problems: [],

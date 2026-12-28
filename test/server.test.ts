@@ -164,3 +164,26 @@ test('disableAllHooks in the user settings disables each hook', () => {
   other.remove();
   assert.deepEqual(status.sort(), [['managed', 'active'], ['own', 'active'], ['shop', 'disabled'], ['user', 'disabled']]);
 });
+
+test('only the newest settings file of an app gives its hooks', () => {
+  const other = makeFixture();
+  const appHooks = () => createScanner(other.config)().items.filter((i) => i.scope === 'app').map((i) => [i.source, i.kind, i.name, i.status]);
+  const empty = createScanner(other.config)();
+  assert.deepEqual([empty.items, empty.problems], [[], []]);
+  const hooks = (command: string) => ({ hooks: { Stop: [{ hooks: [{ type: 'command', command }] }] } });
+  const old = other.write('.cmuxterm/claude-settings/b.json', hooks('old.sh'));
+  other.write('.cmuxterm/claude-settings/a.json', hooks('new.sh'));
+  fs.utimesSync(old, 1, 1);
+  assert.deepEqual(appHooks(), [['cmux', 'hook', 'new.sh', 'active']]);
+  other.write('.claude/settings.json', { disableAllHooks: true });
+  assert.deepEqual(appHooks(), [['cmux', 'hook', 'new.sh', 'disabled']]);
+  other.remove();
+});
+
+test('the hooks of an app update, also when the app starts for the first time', async () => {
+  const hooks = (command: string) => ({ hooks: { Stop: [{ hooks: [{ type: 'command', command }] }] } });
+  write('.cmuxterm/claude-settings/a.json', hooks('one.sh'));
+  await waitFor(async () => find(await items(), 'one.sh', 'cmux'));
+  write('.cmuxterm/claude-settings/a.json', hooks('two.sh'));
+  await waitFor(async () => find(await items(), 'two.sh', 'cmux') && !find(await items(), 'one.sh', 'cmux'));
+});

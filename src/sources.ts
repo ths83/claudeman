@@ -59,6 +59,15 @@ export function skillFiles(dir: string): string[] {
     .filter((f) => fs.existsSync(f));
 }
 
+/** An app writes a new file when its settings change, and the old files can stay. */
+export function newestJson(dir: string): string | undefined {
+  return listDir(dir)
+    .filter((e) => e.isFile() && e.name.endsWith('.json'))
+    .map((e) => path.join(dir, e.name))
+    .map((file) => ({ file, time: fs.statSync(file, { throwIfNoEntry: false })?.mtimeMs ?? 0 }))
+    .sort((a, b) => b.time - a.time)[0]?.file;
+}
+
 export function markdownFiles(dir: string, prefix = ''): { file: string; name: string }[] {
   return listDir(dir).flatMap((e) => {
     if (e.name.startsWith('.')) return [];

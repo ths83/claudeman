@@ -41,6 +41,7 @@ html { scroll-padding-top: 1.5rem; }
 .p-sky { --hue: light-dark(#027493, #6bd7ff); }
 .p-rose { --hue: light-dark(#9a0160, #e987b3); }
 .p-bronze { --hue: light-dark(#985704, #feb674); }
+.p-gold { --hue: light-dark(#7a6200, #e3cf5c); }
 .p-violet { --hue: light-dark(#6c2aa9, #bb96ee); }
 
 *, *::before, *::after { box-sizing: border-box; }

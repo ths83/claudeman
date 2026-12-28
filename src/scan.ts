@@ -4,7 +4,7 @@ import path from 'node:path';
 import { asText, readFrontmatter } from './frontmatter.ts';
 import { resolveOptions, type Notes } from './options.ts';
 import { hasSecret } from './redact.ts';
-import { findProjects, listDir, markdownFiles, projectNames, skillFiles } from './sources.ts';
+import { findProjects, listDir, markdownFiles, newestJson, projectNames, skillFiles } from './sources.ts';
 import type { Config, Item, Kind, Problem, ScanResult, Scope, Warning } from './types.ts';
 
 type Json = Record<string, any>;
@@ -146,6 +146,10 @@ export function createScanner(config: Config): () => ScanResult {
     const userSettings = addSettings(path.join(claude, 'settings.json'), user);
     const localSettings = addSettings(path.join(claude, 'settings.local.json'), user);
     if (config.managedSettings) addSettings(config.managedSettings, { scope: 'managed', source: '', root: path.dirname(config.managedSettings) });
+    for (const { name, dir } of config.appSettings) {
+      const file = newestJson(dir);
+      if (file) addSettings(file, { scope: 'app', source: name, root: dir });
+    }
 
     for (const account of listDir(path.join(claude, 'skills', 'synced'))) {
       if (!account.isDirectory() || account.name.startsWith('.')) continue;

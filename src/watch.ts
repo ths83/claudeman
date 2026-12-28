@@ -18,6 +18,7 @@ const isInside = (file: string, dir: string) => file === dir || file.startsWith(
 export function isRelevant(file: string, config: Config, links: Iterable<string> = []): boolean {
   if (IGNORED.test(file)) return false;
   if (config.notesPaths.includes(file)) return true;
+  if (config.appSettings.some(({ dir }) => file === dir || (path.dirname(file) === dir && file.endsWith('.json')))) return true;
   for (const link of links) if (isInside(file, link)) return true;
   const claude = config.claudeDir;
   if (isInside(file, claude)) {
@@ -82,11 +83,20 @@ export function startLive(config: Config, scan: () => ScanResult, onChange: (cha
     timer = setTimeout(run, ms);
   };
 
-  const watch = (dir: string, recursive: boolean, handler: (file: string) => void) => {
+  const appRoots = config.appSettings.map(({ dir }) => path.dirname(dir));
+  // Each folder has one watcher only, so all folders use this handler.
+  const onFile = (file: string) => {
+    if (file === stateFile) stateTimer ??= setTimeout(checkState, STATE_FILE_MS);
+    // The first start of Claude Code or of an app makes its folder, and it has no watcher before that.
+    const isNew = (file === config.claudeDir && !watchers.has(`true:${file}`)) || (appRoots.includes(file) && !watchers.has(`false:${file}`));
+    if (isNew || isRelevant(file, config, links)) schedule(DEBOUNCE_MS);
+  };
+
+  const watch = (dir: string, recursive: boolean) => {
     const key = `${recursive}:${dir}`;
     if (watchers.has(key) || !fs.existsSync(dir)) return;
     try {
-      const watcher = fs.watch(dir, { recursive }, (_event, name) => handler(name ? path.join(dir, name) : dir));
+      const watcher = fs.watch(dir, { recursive }, (_event, name) => onFile(name ? path.join(dir, name) : dir));
       watcher.on('error', () => {
         watcher.close();
         watchers.delete(key);
@@ -97,24 +107,17 @@ export function startLive(config: Config, scan: () => ScanResult, onChange: (cha
     }
   };
 
-  const onFile = (file: string) => {
-    if (isRelevant(file, config, links)) schedule(DEBOUNCE_MS);
-  };
-
   const update = () => {
     const claude = config.claudeDir;
-    watch(claude, true, onFile);
-    for (const folder of config.projectFolders) watch(folder, true, onFile);
-    for (const file of config.notesPaths) watch(path.dirname(file), false, onFile);
-    watch(path.dirname(stateFile), false, (file) => {
-      if (file === stateFile) stateTimer ??= setTimeout(checkState, STATE_FILE_MS);
-      // The first start of Claude Code makes this folder, and it has no watcher before that.
-      if (file === claude && !watchers.has(`true:${claude}`)) schedule(DEBOUNCE_MS);
-    });
+    watch(claude, true);
+    for (const folder of config.projectFolders) watch(folder, true);
+    for (const file of config.notesPaths) watch(path.dirname(file), false);
+    for (const { dir } of config.appSettings) for (const d of [dir, path.dirname(dir)]) watch(d, false);
+    for (const dir of [path.dirname(stateFile), config.home]) watch(dir, false);
     // FSEvents gives the real path only, so a linked skill needs its target in the filter.
     links = result.watchPaths.filter((p) => !fs.existsSync(path.join(p, '.claude')) && fs.existsSync(path.join(p, 'SKILL.md')));
     for (const dir of result.watchPaths) {
-      if (!config.projectFolders.some((f) => isInside(dir, f)) && !isInside(dir, claude) && !isInside(config.home, dir)) watch(dir, true, onFile);
+      if (!config.projectFolders.some((f) => isInside(dir, f)) && !isInside(dir, claude) && !isInside(config.home, dir)) watch(dir, true);
     }
   };
 

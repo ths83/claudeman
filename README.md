@@ -10,7 +10,7 @@
 A Claude Code setup is in many folders: `~/.claude`, your plugins and each of your projects. It is easy to forget what you have, and how to start it.
 `claudeman` finds all of it and shows it in one place.
 
-- **Complete:** it finds the items of your home folder, your plugins, claude.ai and all your projects.
+- **Complete:** it finds the items of your home folder, your plugins, claude.ai and all your projects. It also finds the hooks that the `cmux` app adds.
 - **Live:** when you change a file, the page changes in less than 1 second.
 - **Useful:** each skill shows its options with a short description. Click an option to copy the full command.
 - **Private:** it runs only on your computer, and it hides secrets.
@@ -54,7 +54,7 @@ Use the buttons in the sidebar, or the `v` key, to change the view. The page rem
 
 **By type** shows all skills together, all agents together, and so on. Use it to find an item when you do not know its location.
 
-**By project** shows what each project has. Each project has its own color. Root, claude.ai and the plugins come last, because all projects use them.
+**By project** shows what each project has. Each project has its own color. Root, claude.ai, the apps and the plugins come last, because all projects use them.
 
 ![The view by project. Each project has a wide band in its own color, with its name and its folder. Its skills, agents and MCP servers are below the band.](docs/images/by-project.webp)
 

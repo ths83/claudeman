@@ -57,7 +57,7 @@ function ownerOf(item) {
 
 // Neighbors in this order are different, because the first projects get the colors in this order.
 const PROJECT_COLORS = ['blue', 'berry', 'green', 'indigo', 'brick', 'teal', 'plum', 'moss', 'sky'];
-const SHARED_COLORS = { user: 'p-rose', synced: 'p-bronze', plugins: 'p-violet', managed: 'p-gray' };
+const SHARED_COLORS = { user: 'p-rose', synced: 'p-bronze', plugins: 'p-violet', managed: 'p-gray', app: 'p-gold' };
 
 function savedColors() {
   try {
@@ -83,7 +83,7 @@ function assignColors() {
 const colorOf = (owner) => (owner.group === 'projects' ? `p-${colors[owner.path]}` : SHARED_COLORS[owner.id]);
 const square = (item) => h('span', { class: `square ${colorOf(ownerOf(item))}`, 'aria-hidden': 'true' });
 
-const SHARED_ORDER = ['user', 'synced', 'managed', 'plugins'];
+const SHARED_ORDER = ['user', 'synced', 'managed', 'app', 'plugins'];
 function owners(items) {
   const found = new Map();
   for (const item of items) {
@@ -370,7 +370,7 @@ function renderCover(open) {
   const option = (value, text) => h('option', { value, selected: state.scope === value }, text);
   const used = new Set(state.items.map((i) => i.scope));
   $('#scope').replaceChildren(option('all', SCOPES.all),
-    ...['user', 'synced', 'managed'].filter((s) => used.has(s)).map((s) => option(s, SCOPES[s])),
+    ...['user', 'synced', 'managed', 'app'].filter((s) => used.has(s)).map((s) => option(s, SCOPES[s])),
     h('optgroup', { label: SCOPES.projects }, option('project', SCOPES.allProjects), names('project').map((n) => option(`project:${n}`, `${n}  (${folder(n)})`))),
     h('optgroup', { label: SCOPES.plugins }, option('plugin', SCOPES.allPlugins), names('plugin').map((n) => option(`plugin:${n}`, n))));
   renderLive();

@@ -96,6 +96,7 @@ const config: Config = {
   stateFile: path.join(home, '.claude.json'),
   projectFolders: [path.join(home, 'Projects'), path.join(home, 'code')],
   managedSettings: '',
+  appSettings: [],
   notesPaths: [],
   port,
   problems: [],

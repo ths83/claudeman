@@ -98,7 +98,8 @@ export function createRedactor(home: string, user = path.basename(home) || os.us
       // An address path can be a password, and no format shows which one. Thus only the host stays.
       const address = (_: string, scheme: string, login = '', host: string, rest = '') =>
         `${scheme}${login && `${HIDDEN}@`}${host}${/^\/[^?]/.test(rest) ? `/${HIDDEN}` : rest}`;
-      return personal(
+      // The cut comes last, because a mask cannot find a secret that has lost its end.
+      return cut(personal(
         tokens(value)
           .replace(LOGIN_OPTION, `$1${HIDDEN}`)
           .replace(SQL_PASSWORD, `$1${HIDDEN}`)
@@ -106,10 +107,13 @@ export function createRedactor(home: string, user = path.basename(home) || os.us
           .replace(PAIR, mask)
           .replace(FLAG, mask)
           .replace(/([?&][^=\s&"']+=)[^&\s"']+/g, `$1${HIDDEN}`),
-      );
+      ));
     },
   };
 }
+
+const MAX_COMMAND = 400;
+const cut = (text: string) => (text.length > MAX_COMMAND ? `${text.slice(0, MAX_COMMAND)}…` : text);
 
 const META_KEYS = ['model', 'tools', 'event', 'matcher', 'command', 'type', 'transport', 'version', 'effort'];
 

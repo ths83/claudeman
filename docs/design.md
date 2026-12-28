@@ -42,7 +42,7 @@ Node 24 runs the TypeScript directly, so there is no build step. There are three
 
 - `Item` is in `src/types.ts`.
 - `kind`: skill, command, agent, hook, plugin, mcp.
-- `scope`: user, plugin, synced, project, managed.
+- `scope`: user, plugin, synced, project, managed, app.
 - `status`: active or disabled.
 - `id`: a hash of kind, scope, path and name (for a hook: event and index).
 
@@ -56,6 +56,7 @@ Node 24 runs the TypeScript directly, so there is no build step. There are three
 | Plugins | `plugins/installed_plugins.json` gives each `installPath`. Read `plugin.json`, `skills/`, `agents/`, `commands/`, `hooks/hooks.json` and `.mcp.json`. `enabledPlugins` gives the status. Two projects can use two versions of one plugin, so keep the versions apart. |
 | Projects | The union of the project paths in `~/.claude.json` and each folder with `.claude/`, `.mcp.json` or `CLAUDE.md` below the project folders (maximum depth 4). Skip `node_modules`, `.git`, `.worktrees`, `/` and the home folder itself. |
 | Managed | `managed-settings.json` in the system folder of macOS or Linux, if it exists |
+| Apps | The newest `.json` file in `~/.cmuxterm/claude-settings`. The `cmux` app gives this file to Claude Code with `--settings`. |
 
 Hooks also come from the frontmatter of skills and agents.
 
@@ -107,7 +108,7 @@ All data goes through `redact.ts` before it goes to the browser. The rule is "re
 | Settings, `~/.claude.json` | Hooks, plugin names | All other keys, account data, permission rules |
 | `env` | Nothing | Names and values |
 | MCP servers | Name, transport, scope | URL, arguments, headers, environment |
-| Hooks | Event, matcher, masked command | Tokens, passwords, credentials in URLs, the path of a URL |
+| Hooks | Event, matcher, masked command (maximum 400 characters) | Tokens, passwords, credentials in URLs, the path of a URL |
 | Skills, commands, agents | Name, description, options, full text | Full text of a file in which the server finds a secret |
 | `CLAUDE.md`, rules | Nothing | The text, because it can contain private data |
 

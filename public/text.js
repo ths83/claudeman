@@ -16,6 +16,7 @@ export const EVENTS = {
   PostToolUse: 'After Claude uses a tool',
   Notification: 'When Claude sends a notification',
   Stop: 'When Claude completes a reply',
+  StopFailure: 'When an error stops a reply',
   SubagentStart: 'When an agent starts',
   SubagentStop: 'When an agent completes its task',
   PreCompact: 'Before Claude makes the context shorter',
@@ -36,6 +37,7 @@ export const ORIGINS = {
   plugin: { one: 'Plugin', about: 'From a plugin that you installed.' },
   synced: { one: 'claude.ai', about: 'Synchronized from your claude.ai account.' },
   managed: { one: 'Managed', about: 'From the administrator of this Mac.' },
+  app: { one: 'App', about: 'An app adds this item when it starts Claude.' },
 };
 
 export const SCOPES = {
@@ -43,6 +45,7 @@ export const SCOPES = {
   user: 'Root',
   synced: 'claude.ai',
   managed: 'Managed',
+  app: 'Apps',
   projects: 'Projects',
   plugins: 'Plugins',
   allProjects: 'All projects',
