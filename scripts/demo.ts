@@ -31,8 +31,9 @@ const command = (folder: string, name: string, description: string, options: Opt
   write(`${folder}/commands/${name}.md`, document(name, description, options));
 const agent = (folder: string, name: string, description: string, model = 'opus') =>
   write(`${folder}/agents/${name}.md`, document(name, description, {}, `model: ${model}\ntools: Read, Grep, Bash\n`));
-const hook = (event: string, script: string, matcher?: string) =>
-  ({ [event]: [{ ...(matcher && { matcher }), hooks: [{ type: 'command', command: `~/.claude/hooks/${script}` }] }] });
+const hookCommand = (event: string, command: string, matcher?: string) =>
+  ({ [event]: [{ ...(matcher && { matcher }), hooks: [{ type: 'command', command }] }] });
+const hook = (event: string, script: string, matcher?: string) => hookCommand(event, `~/.claude/hooks/${script}`, matcher);
 
 function fillHome(): void {
   const user = '.claude';
@@ -82,6 +83,9 @@ function fillHome(): void {
     enabledPlugins: { 'test-kit@market': true, 'page-kit@demo-official': true },
     hooks: { ...hook('SessionStart', 'show-branch.sh'), ...hook('PreToolUse', 'protect-main.sh', 'Bash'), ...hook('Stop', 'play-sound.sh') },
   });
+  write('.cmuxterm/claude-settings/demo.json', {
+    hooks: { ...hookCommand('SessionStart', 'cmux hooks claude session-start'), ...hookCommand('Stop', 'cmux hooks claude stop') },
+  });
   write(`${PLUGIN}/.claude-plugin/plugin.json`, { name: 'test-kit', description: 'Skills and agents for good tests.' });
   skill(PLUGIN, 'write-tests', 'Write the tests for a change before the code.', { '<file>': 'Write the tests for this file.', '--unit': 'Write only unit tests.' });
   agent(PLUGIN, 'flaky-test-finder', 'Finds the tests that fail only sometimes.');
@@ -107,7 +111,7 @@ const config: Config = {
   stateFile: path.join(home, '.claude.json'),
   projectFolders: [path.join(home, 'Projects'), path.join(home, 'code')],
   managedSettings: '',
-  appSettings: [],
+  appSettings: [{ name: 'cmux', dir: path.join(home, '.cmuxterm', 'claude-settings') }],
   notesPaths: [],
   port,
   problems: [],
