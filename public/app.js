@@ -412,7 +412,10 @@ function markSection() {
     if (!current) { el.removeAttribute('aria-current'); continue; }
     el.setAttribute('aria-current', 'location');
     const strip = $('#tabs');
-    if (strip.scrollWidth > strip.clientWidth) strip.scrollLeft += el.getBoundingClientRect().left - 16;
+    // The first tab of a group keeps the label of the group on the screen.
+    const label = el.previousElementSibling;
+    const start = label?.classList.contains('tab-group') ? label : el;
+    if (strip.scrollWidth > strip.clientWidth) strip.scrollLeft += start.getBoundingClientRect().left - 16;
     // `scrollIntoView` also moves the page, so only the list of tabs moves here.
     const box = strip.getBoundingClientRect();
     const at = el.getBoundingClientRect();
