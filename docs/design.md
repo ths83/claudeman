@@ -44,6 +44,7 @@ Node 24 runs the TypeScript directly, so there is no build step. There are three
 - `kind`: skill, command, agent, hook, plugin, mcp.
 - `scope`: user, plugin, synced, project, managed, app.
 - `status`: active or disabled.
+- `fromClaude`: true for a `synced` item, and for each item of a plugin from an Anthropic marketplace. The page uses it to hide these items.
 - `id`: a hash of kind, scope, path and name (for a hook: event and index).
 
 ### Sources
@@ -53,7 +54,7 @@ Node 24 runs the TypeScript directly, so there is no build step. There are three
 | User | `~/.claude/{skills,commands,agents}`, `settings.json`, `settings.local.json`, and `mcpServers` in `~/.claude.json` |
 | Disabled | `~/.claude/skills-disabled`. Ignore `.trash`, `.staging` and `.bucket-*`. |
 | Synced | `~/.claude/skills/synced/*/*/SKILL.md` |
-| Plugins | `plugins/installed_plugins.json` gives each `installPath`. Read `plugin.json`, `skills/`, `agents/`, `commands/`, `hooks/hooks.json` and `.mcp.json`. `enabledPlugins` gives the status. Two projects can use two versions of one plugin, so keep the versions apart. |
+| Plugins | `plugins/installed_plugins.json` gives each `installPath`. Read `plugin.json`, `skills/`, `agents/`, `commands/`, `hooks/hooks.json` and `.mcp.json`. `enabledPlugins` gives the status. Two projects can use two versions of one plugin, so keep the versions apart. The repository owner in `plugins/known_marketplaces.json` shows if a marketplace is from Anthropic. Only the result goes to the browser. |
 | Projects | The union of the project paths in `~/.claude.json` and each folder with `.claude/`, `.mcp.json` or `CLAUDE.md` below the project folders (maximum depth 4). Skip `node_modules`, `.git`, `.worktrees`, `/` and the home folder itself. |
 | Managed | `managed-settings.json` in the system folder of macOS or Linux, if it exists |
 | Apps | The newest `.json` file in `~/.cmuxterm/claude-settings`. The `cmux` app gives this file to Claude Code with `--settings`. |
@@ -194,6 +195,8 @@ The minimum contrast with the paper is 5.05:1.
 
 The page has two views of the same items: by type (the default) and by project (`?view=project`).
 A plugin for one project belongs to that project. With many projects, only the list of tabs scrolls.
+
+A checkbox hides the items from Claude (`?claude=hide`). It is not selected by default. It has no effect on the detail view or on "Problems", so links work and errors stay visible.
 
 At 390 px, the cover becomes a top bar with the search field, and the tabs become one row that scrolls.
 

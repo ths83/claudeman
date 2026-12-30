@@ -134,6 +134,7 @@ export function publicItem(item: Item, r: Redactor): Item {
     root: r.text(item.root),
     project: r.text(item.project),
     path: r.text(item.path),
+    fromClaude: item.fromClaude,
     status: item.status,
     invocation: r.text(item.invocation),
     options: item.options.map((o) => ({

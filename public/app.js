@@ -4,6 +4,7 @@ const $ = (selector) => document.querySelector(selector);
 const params = new URLSearchParams(location.search);
 const state = { items: null, problems: [], query: params.get('q') ?? '', scope: params.get('show') ?? 'all',
   view: (params.get('view') ?? localStorage.getItem('view')) === 'project' ? 'project' : 'type',
+  hideClaude: (params.get('claude') ?? localStorage.getItem('claude')) === 'hide',
   live: false, changedAt: 0, detail: null, changed: new Set(), section: '', pinned: false };
 
 function h(tag, props = {}, ...children) {
@@ -42,6 +43,14 @@ function inScope(item) {
   const [type, name] = state.scope.split(/:(.*)/s);
   if (type === 'project' && item.project) return !name || projectName(item.project) === name;
   return name ? item.scope === type && item.source === name : item.scope === type;
+}
+
+const isShown = (item) => !(state.hideClaude && item.fromClaude);
+const visibleItems = () => state.items.filter((i) => isShown(i) && inScope(i) && matches(i));
+
+/** The selected group can be removed or hidden. The page then shows all groups. */
+function checkScope() {
+  if (state.scope !== 'all' && !state.items.some((i) => isShown(i) && inScope(i))) state.scope = 'all';
 }
 
 const projectName = (folder) =>
@@ -110,6 +119,7 @@ function saveFilters() {
   if (state.query) next.set('q', state.query);
   if (state.scope !== 'all') next.set('show', state.scope);
   if (state.view === 'project') next.set('view', 'project');
+  if (state.hideClaude) next.set('claude', 'hide');
   history.replaceState(null, '', `${location.pathname}${next.size ? `?${next}` : ''}${location.hash}`);
 }
 
@@ -166,12 +176,12 @@ function hookGroups(items, level) {
 }
 
 function indexView() {
-  const visible = state.items.filter((i) => inScope(i) && matches(i));
+  const visible = visibleItems();
   if (!state.items.length) return [h('p', { class: 'empty' }, UI.nothing)];
   if (!visible.length) {
     return [h('div', { class: 'empty' },
-      h('p', {}, state.scope === 'all' ? UI.noResults : UI.noResultsScope),
-      h('button', { class: 'plain', type: 'button', onclick: clearFilters }, UI.clear))];
+      h('p', {}, state.hideClaude ? UI.noResultsHidden : state.scope === 'all' ? UI.noResults : UI.noResultsScope),
+      h('button', { class: 'plain', type: 'button', onclick: showAll }, UI.clear))];
   }
   const sections = state.view === 'project' ? projectSections(visible) : typeSections(visible);
   return [h('h1', { class: 'sr' }, UI.title), ...sections, !state.query && h('p', { class: 'note' }, UI.builtIn)].filter(Boolean);
@@ -309,7 +319,9 @@ function buildCover() {
     h('div', { class: 'filters' },
       h('label', { class: 'field' }, h('span', {}, UI.search),
         h('input', { id: 'search', name: 'q', type: 'search', value: state.query, placeholder: UI.searchHint, autocomplete: 'off', spellcheck: 'false', oninput: onSearch })),
-      h('label', { class: 'field' }, h('span', {}, UI.scope), h('select', { id: 'scope', name: 'show', onchange: onScope }))),
+      h('label', { class: 'field' }, h('span', {}, UI.scope), h('select', { id: 'scope', name: 'show', onchange: onScope })),
+      h('label', { class: 'check', title: UI.hideClaudeHint },
+        h('input', { id: 'hide-claude', type: 'checkbox', checked: state.hideClaude, onchange: (e) => { setHideClaude(e.target.checked); toIndex(); render(); scrollTo(0, 0); } }), UI.hideClaude)),
     h('div', { class: 'switch', role: 'group', 'aria-label': UI.view },
       [['type', UI.viewType], ['project', UI.viewProject]].map(([view, text]) =>
         h('button', { type: 'button', 'data-view': view, onclick: () => setView(view) }, text))),
@@ -354,7 +366,7 @@ function setView(view) {
 
 function renderCover(open) {
   if (!state.items) return;
-  const visible = state.items.filter((i) => inScope(i) && matches(i));
+  const visible = visibleItems();
   const problems = state.problems.length + state.items.reduce((n, i) => n + i.warnings.length, 0);
   // The link is in the bottom part of the cover, but on a small screen it is the last tab.
   const problemsLink = () => h('a', { class: 'tab-problems', href: '#/problems', 'aria-current': route() === 'problems' ? 'page' : undefined }, UI.problems, h('span', { class: 'count' }, String(problems)));
@@ -365,10 +377,11 @@ function renderCover(open) {
     problemsLink());
   $('.foot .tab-problems').replaceWith(problemsLink());
 
-  const names = (scope) => [...new Set(state.items.filter((i) => i.scope === scope).map((i) => i.source))].sort();
+  const shown = state.items.filter(isShown);
+  const names = (scope) => [...new Set(shown.filter((i) => i.scope === scope).map((i) => i.source))].sort();
   const folder = (name) => state.items.find((i) => i.scope === 'project' && i.source === name).root;
   const option = (value, text) => h('option', { value, selected: state.scope === value }, text);
-  const used = new Set(state.items.map((i) => i.scope));
+  const used = new Set(shown.map((i) => i.scope));
   $('#scope').replaceChildren(option('all', SCOPES.all),
     ...['user', 'synced', 'managed', 'app'].filter((s) => used.has(s)).map((s) => option(s, SCOPES[s])),
     h('optgroup', { label: SCOPES.projects }, option('project', SCOPES.allProjects), names('project').map((n) => option(`project:${n}`, `${n}  (${folder(n)})`))),
@@ -428,6 +441,17 @@ function onMode(e) {
   if (mode) { localStorage.setItem('mode', mode); document.documentElement.dataset.mode = mode; }
   else { localStorage.removeItem('mode'); delete document.documentElement.dataset.mode; }
 }
+function setHideClaude(hide) {
+  state.hideClaude = hide;
+  $('#hide-claude').checked = hide;
+  localStorage.setItem('claude', hide ? 'hide' : 'show');
+  if (state.items) checkScope();
+  saveFilters();
+}
+function showAll() {
+  setHideClaude(false);
+  clearFilters();
+}
 function clearFilters() {
   Object.assign(state, { query: '', scope: 'all' });
   $('#search').value = '';
@@ -457,8 +481,8 @@ async function load(change) {
   if (!data || turn !== lastLoad) return;
   Object.assign(state, data);
   assignColors();
-  // The saved project or plugin can be removed. The page then shows all items.
-  if (state.scope !== 'all' && !state.items.some(inScope)) { state.scope = 'all'; saveFilters(); }
+  checkScope();
+  saveFilters();
   if (change) state.changedAt = Date.now();
   if (state.changed.size) {
     clearTimeout(changedTimer);

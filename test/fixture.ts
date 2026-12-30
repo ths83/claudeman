@@ -80,6 +80,15 @@ export function fillFixture({ write, config }: Fixture): void {
     write(`.claude/plugins/cache/market/tools/${v}/skills/hammer/SKILL.md`, skill('hammer', `Version ${v}.`));
   }
   write('.claude/plugins/cache/market/off/1/skills/idle/SKILL.md', skill('idle', 'Idle.'));
+  const official = write('.claude/plugins/cache/official/helper/1/.claude-plugin/plugin.json', { name: 'helper', mcpServers: { helperdb: { command: 'x' } } });
+  write('.claude/plugins/cache/official/helper/1/skills/assist/SKILL.md', skill('assist', 'Assist.'));
+  const similar = write('.claude/plugins/cache/similar/fan/1/.claude-plugin/plugin.json', { name: 'fan' });
+  const folder = (manifest: string) => path.dirname(path.dirname(manifest));
+  write('.claude/plugins/known_marketplaces.json', {
+    market: { source: { source: 'github', repo: 'someone/market' } },
+    official: { source: { source: 'github', repo: 'anthropics/false-market' } },
+    similar: { source: { source: 'github', repo: 'anthropics-fan/x' } },
+  });
   const at = (p: string) => path.join(config.home, '.claude/plugins/cache/market', p);
   write('.claude/plugins/installed_plugins.json', { plugins: {
     'tools@market': [
@@ -87,5 +96,7 @@ export function fillFixture({ write, config }: Fixture): void {
       { scope: 'project', projectPath: path.join(config.home, 'Projects/shop'), installPath: at('tools/1.0.0'), version: '1.0.0' },
     ],
     'off@market': [{ scope: 'user', installPath: at('off/1'), version: '1' }],
+    'helper@official': [{ scope: 'user', installPath: folder(official), version: '1' }],
+    'fan@similar': [{ scope: 'user', installPath: folder(similar), version: '1' }],
   } });
 }

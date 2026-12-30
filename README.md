@@ -58,6 +58,11 @@ Use the buttons in the sidebar, or the `v` key, to change the view. The page rem
 
 ![The view by project. Each project has a wide band in its own color, with its name and its folder. Its skills, agents and MCP servers are below the band.](docs/images/by-project.webp)
 
+### Hide the items from Claude
+
+Select **Hide the items from Claude** in the sidebar to see only the other items. This hides the claude.ai items and each plugin from a marketplace of Anthropic.
+It also hides a plugin that a different author publishes in such a marketplace. The page remembers your selection, and "Problems" continues to show all files with an error.
+
 The page also works in a narrow window, beside your editor or your terminal:
 
 <img src="docs/images/narrow.webp" alt="The view by project in a narrow window. The tabs are in one row above the list." width="300">

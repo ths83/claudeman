@@ -12,6 +12,7 @@ const port = Number(process.env.PORT ?? 4502);
 const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'claudeman-demo-')));
 const home = path.join(root, 'demo');
 const PLUGIN = '.claude/plugins/cache/market/test-kit/2.1.0';
+const CLAUDE_PLUGIN = '.claude/plugins/cache/demo-official/page-kit/1.0.0';
 
 const write = (file: string, content: string | object) => {
   const full = path.join(home, file);
@@ -78,14 +79,24 @@ function fillHome(): void {
   command('code/garden-sensor/.claude', 'flash', 'Put the firmware on the sensor.', { usb: 'Use the cable.', wireless: 'Use the network.' });
 
   write('.claude/settings.json', {
-    enabledPlugins: { 'test-kit@market': true },
+    enabledPlugins: { 'test-kit@market': true, 'page-kit@demo-official': true },
     hooks: { ...hook('SessionStart', 'show-branch.sh'), ...hook('PreToolUse', 'protect-main.sh', 'Bash'), ...hook('Stop', 'play-sound.sh') },
   });
   write(`${PLUGIN}/.claude-plugin/plugin.json`, { name: 'test-kit', description: 'Skills and agents for good tests.' });
   skill(PLUGIN, 'write-tests', 'Write the tests for a change before the code.', { '<file>': 'Write the tests for this file.', '--unit': 'Write only unit tests.' });
   agent(PLUGIN, 'flaky-test-finder', 'Finds the tests that fail only sometimes.');
+  write(`${CLAUDE_PLUGIN}/.claude-plugin/plugin.json`, { name: 'page-kit', description: 'Skills for clear pages.' });
+  skill(CLAUDE_PLUGIN, 'page-design', 'Design a page with a clear layout.', { '<page>': 'Design this page.' });
+  write('.claude/skills/synced/demo/make-slides/SKILL.md', document('make-slides', 'Make a set of slides from a document.', {}));
+  write('.claude/plugins/known_marketplaces.json', {
+    market: { source: { source: 'github', repo: 'demo/market' } },
+    'demo-official': { source: { source: 'github', repo: 'anthropics/demo-plugins' } },
+  });
   write('.claude/plugins/installed_plugins.json', {
-    plugins: { 'test-kit@market': [{ scope: 'user', installPath: path.join(home, PLUGIN), version: '2.1.0' }] },
+    plugins: {
+      'test-kit@market': [{ scope: 'user', installPath: path.join(home, PLUGIN), version: '2.1.0' }],
+      'page-kit@demo-official': [{ scope: 'user', installPath: path.join(home, CLAUDE_PLUGIN), version: '1.0.0' }],
+    },
   });
 }
 

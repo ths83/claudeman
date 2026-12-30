@@ -5,7 +5,7 @@ import type { AddressInfo } from 'node:net';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
 import { createRedactor } from '../src/redact.ts';
-import { createScanner } from '../src/scan.ts';
+import { createScanner, isAnthropic } from '../src/scan.ts';
 import { createServer, type AppServer } from '../src/server.ts';
 import type { Item, ScanResult } from '../src/types.ts';
 import { diff, isRelevant, startLive, type Live } from '../src/watch.ts';
@@ -85,6 +85,20 @@ test('each item gives its origin', async () => {
   assert.deepEqual(origin('hammer', 'tools'), ['plugin', `${cache}/2.0.0`, '']);
   assert.deepEqual(origin('hammer', 'tools (shop)'), ['plugin', `${cache}/1.0.0`, '~/Projects/shop']);
   assert.ok(list.every((i) => i.root));
+});
+
+test('each item shows if it comes from Claude', async () => {
+  const list = await items();
+  const from = (name: string, source = '') => find(list, name, source)?.fromClaude;
+  for (const [name, source] of [['docs', ''], ['helper', 'helper'], ['assist', 'helper'], ['helperdb', 'helper']]) assert.equal(from(name!, source), true, name);
+  for (const [name, source] of [['plain', ''], ['seller', 'shop'], ['tools', 'tools'], ['hammer', 'tools (shop)'], ['idle', 'off'], ['fan', 'fan']]) assert.equal(from(name!, source), false, name);
+  assert.equal((await get('/api/items')).body.includes('false-market'), false);
+});
+
+test('the address of a marketplace gives its owner', () => {
+  for (const url of ['https://github.com/anthropics/x.git', 'git@github.com:anthropics/x.git', 'ssh://git@github.com/anthropics/x']) assert.equal(isAnthropic({ source: { url } }), true, url);
+  for (const url of ['https://github.com/anthropics-fan/x', 'https://evil.test/github.com/anthropics/x', 'https://notgithub.com/anthropics/x']) assert.equal(isAnthropic({ source: { url } }), false, url);
+  assert.equal(isAnthropic(undefined), false);
 });
 
 test('no answer contains a secret or personal data', async () => {

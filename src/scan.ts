@@ -8,13 +8,20 @@ import { findProjects, listDir, markdownFiles, newestJson, projectNames, skillFi
 import type { Config, Item, Kind, Problem, ScanResult, Scope, Warning } from './types.ts';
 
 type Json = Record<string, any>;
-type Place = { scope: Scope; source: string; root: string; project?: string; disabled?: boolean; prefix?: string };
+type Place = { scope: Scope; source: string; root: string; project?: string; disabled?: boolean; prefix?: string; fromClaude?: boolean };
 
 export const hashText = (text: string) => createHash('sha256').update(text).digest('hex').slice(0, 16);
 /** Two versions of one plugin share a note, because the note has a hash for each version. */
 export const noteKey = (place: { scope: Scope; source: string }, name: string) =>
   `${place.source.replace(/ \(.*\)$/, '') || place.scope}/${name}`;
 const isObject = (v: unknown): v is Json => typeof v === 'object' && v !== null && !Array.isArray(v);
+
+/** The owner of the repository is the test, because a list of marketplace names becomes out of date. */
+export function isAnthropic(marketplace: unknown): boolean {
+  const source = isObject(marketplace) && isObject(marketplace.source) ? marketplace.source : {};
+  return /^anthropics\//i.test(asText(source.repo))
+    || /^(?:https:\/\/|(?:ssh:\/\/)?git@)github\.com[/:]anthropics\//i.test(asText(source.url));
+}
 
 export function createScanner(config: Config): () => ScanResult {
   // A save can leave a half-written file for a moment. The last good value prevents an empty page.
@@ -52,6 +59,7 @@ export function createScanner(config: Config): () => ScanResult {
         id: hashText([kind, place.scope, place.source, file, name, key].join('\0')),
         kind, name, description: '', scope: place.scope, source: place.source,
         root: place.root, project: place.project ?? '', path: file,
+        fromClaude: place.scope === 'synced' || place.fromClaude === true,
         status: place.disabled ? 'disabled' : 'active',
         invocation: '', options: [], meta: {}, warnings: [], hasBody: false, revision: '',
         ...fields,
@@ -184,6 +192,7 @@ export function createScanner(config: Config): () => ScanResult {
 
     const userPlugins: Json = { ...userSettings.enabledPlugins, ...localSettings.enabledPlugins };
     const installed = readJson(path.join(claude, 'plugins', 'installed_plugins.json')).plugins;
+    const marketplaces = readJson(path.join(claude, 'plugins', 'known_marketplaces.json'));
     for (const [id, installs] of Object.entries(isObject(installed) ? installed : {})) {
       if (!Array.isArray(installs)) continue;
       for (const install of installs) {
@@ -193,7 +202,7 @@ export function createScanner(config: Config): () => ScanResult {
         const project = install.scope === 'user' ? undefined : asText(install.projectPath);
         const enabled = (project ? projectPlugins.get(project)?.[id] : undefined) ?? userPlugins[id];
         const label = project ? `${plugin} (${names.get(project) ?? path.basename(project)})` : plugin;
-        const place: Place = { scope: 'plugin', source: label, root, project: project ?? '', disabled: enabled !== true, prefix: plugin };
+        const place: Place = { scope: 'plugin', source: label, root, project: project ?? '', disabled: enabled !== true, prefix: plugin, fromClaude: isAnthropic(marketplaces[id.slice(id.lastIndexOf('@') + 1)]) };
         const manifestFile = path.join(root, '.claude-plugin', 'plugin.json');
         const manifest = readJson(manifestFile);
         add('plugin', place, manifestFile, plugin, {

@@ -20,6 +20,8 @@ export type Item = {
   /** The project folder, for a plugin that is installed for one project only. */
   project: string;
   path: string;
+  /** True for an item of claude.ai, or of a plugin from an Anthropic marketplace. */
+  fromClaude: boolean;
   status: 'active' | 'disabled';
   /** The text that the user types, or an empty string when the user cannot start the item. */
   invocation: string;
